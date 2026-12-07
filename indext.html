@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Paste Box — Code-Notizen & Snippets</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"],
+            mono: ["JetBrains Mono", "Consolas", "monospace"],
+          },
+          colors: {
+            surface: {
+              950: "#090d16",
+              900: "#0f172a",
+              850: "#152036",
+              800: "#1e293b",
+              700: "#334155",
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Fein abgestimmte Scrollbars für dunkles Code-Interface */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #273549;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4f6b;
+    }
+  </style>
+</head>
+<body class="bg-surface-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Kopfzeile mit Titel, Status und Export/Import -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-surface-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Code Paste Box</h1>
+            <span id="snippetCountBadge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700/80">
+              0 Snippets
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400">
+            Schnell einfügen, taggen, kopieren, herunterladen &amp; lokal im Browser sichern
+          </p>
+        </div>
+      </div>
+
+      <!-- Export- und Import-Aktionen -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="exportJsonBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-surface-850 hover:bg-surface-800 text-slate-200 border border-slate-700/80 transition cursor-pointer"
+          title="Alle Snippets als JSON-Backup speichern"
+        >
+          <svg class="w-4 h-4 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>JSON Export</span>
+        </button>
+
+        <button
+          id="exportMdBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-surface-850 hover:bg-surface-800 text-slate-200 border border-slate-700/80 transition cursor-pointer"
+          title="Alle Snippets als Markdown-Datei exportieren"
+        >
+          <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Markdown Export</span>
+        </button>
+
+        <button
+          id="importBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-surface-850 hover:bg-surface-800 text-slate-200 border border-slate-700/80 transition cursor-pointer"
+          title="JSON- oder Markdown-Backup importieren"
+        >
+          <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Import</span>
+        </button>
+        <input id="importFileInput" type="file" accept=".json,.md,.markdown,.txt" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Status-Banner (ersetzt Browser-Alerts sauber und barrierefrei) -->
+  <div id="statusBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <div id="statusBannerInner" class="rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 border">
+      <span id="statusBannerText" class="font-medium"></span>
+      <button id="closeBannerBtn" type="button" class="text-xs opacity-75 hover:opacity-100 px-2 py-1 rounded-md cursor-pointer">
+        Schließen
+      </button>
+    </div>
+  </div>
+
+  <!-- Hauptbereich: Links Editor/Eingabe, Rechts Suche, Filter & Snippet-Liste -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Eingabe- und Bearbeitungsbereich -->
+    <section aria-label="Neues Snippet erstellen oder bearbeiten" class="lg:col-span-5 bg-surface-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/25 lg:sticky lg:top-24">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <h2 id="formHeading" class="text-base font-semibold text-white flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+          <span>Neues Snippet einfügen</span>
+        </h2>
+        <button
+          id="cancelEditBtn"
+          type="button"
+          class="hidden text-xs font-medium text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-800 transition cursor-pointer"
+        >
+          Abbrechen
+        </button>
+      </div>
+
+      <form id="snippetForm" class="space-y-4">
+        <input type="hidden" id="editingId" value="" />
+
+        <div>
+          <label for="titleInput" class="block text-xs font-medium text-slate-300 mb-1.5">
+            Titel <span class="text-slate-500">(optional — wird sonst automatisch vergeben)</span>
+          </label>
+          <input
+            id="titleInput"
+            type="text"
+            placeholder="z. B. Discord Bot GitHub Upload oder NQ Range Level"
+            class="w-full rounded-xl bg-surface-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="languageSelect" class="block text-xs font-medium text-slate-300 mb-1.5">
+              Sprache / Kategorie
+            </label>
+            <select
+              id="languageSelect"
+              class="w-full rounded-xl bg-surface-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3 py-2.5 text-sm text-white outline-none transition cursor-pointer"
+            >
+              <option value="Python">Python (.py)</option>
+              <option value="Pine Script">Pine Script (.pine)</option>
+              <option value="HTML/JS">HTML/JS (.html)</option>
+              <option value="Links/Notizen">Links/Notizen (.txt)</option>
+              <option value="Text">Text (.txt)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="tagInput" class="block text-xs font-medium text-slate-300 mb-1.5">
+              Zusätzlicher Tag <span class="text-slate-500">(optional)</span>
+            </label>
+            <input
+              id="tagInput"
+              type="text"
+              placeholder="z. B. discord, trading, setup"
+              class="w-full rounded-xl bg-surface-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
+            />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="codeInput" class="block text-xs font-medium text-slate-300">
+              Code / Notiz / Links einfügen
+            </label>
+            <span id="charCounter" class="text-[11px] font-mono text-slate-500">0 Zeichen</span>
+          </div>
+          <textarea
+            id="codeInput"
+            rows="12"
+            required
+            placeholder="Füge hier deinen Code, Pine Script, HTML/JS oder deine Links/Notizen ein..."
+            class="w-full rounded-xl bg-surface-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 p-3.5 font-mono text-xs sm:text-[13px] leading-relaxed text-slate-100 placeholder-slate-600 outline-none transition resize-y min-h-[210px]"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button
+            id="clearFormBtn"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-slate-700/70 transition cursor-pointer"
+          >
+            Feld leeren
+          </button>
+
+          <button
+            id="saveBtn"
+            type="submit"
+            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white shadow-lg shadow-indigo-600/25 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span id="saveBtnLabel">Speichern</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Such-, Filter- und Ergebnisbereich -->
+    <section aria-label="Gespeicherte Snippets" class="lg:col-span-7 space-y-4">
+      <div class="bg-surface-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl shadow-black/20">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Nach Titel, Code, Sprache oder Tag suchen..."
+              class="w-full rounded-xl bg-surface-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
+            />
+          </div>
+
+          <button
+            id="resetFiltersBtn"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white bg-surface-850 hover:bg-surface-800 border border-slate-700/80 transition cursor-pointer shrink-0"
+          >
+            Filter zurücksetzen
+          </button>
+        </div>
+
+        <!-- Filter-Chips nach Sprache / Kategorie -->
+        <div id="filterChips" class="flex flex-wrap items-center gap-2" role="group" aria-label="Nach Sprache filtern">
+          <button type="button" data-filter="ALL" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+          <button type="button" data-filter="Python" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+          <button type="button" data-filter="Pine Script" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+          <button type="button" data-filter="HTML/JS" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+          <button type="button" data-filter="Links/Notizen" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+          <button type="button" data-filter="Text" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+        </div>
+      </div>
+
+      <!-- Container für Snippet-Karten -->
+      <div id="snippetsContainer" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/70 py-4 px-4 sm:px-6 text-center text-xs text-slate-500">
+    Alle Einträge bleiben lokal in deinem Browser (<code class="text-slate-400">localStorage</code>) gespeichert. Nutze regelmäßig JSON- oder Markdown-Export für Backups.
+  </footer>
+
+  <script>
+    // Zentrale Konstanten & Zustandsvariablen
+    const STORAGE_KEY = "code_paste_box_snippets_v1";
+    const CATEGORIES = ["Python", "Pine Script", "HTML/JS", "Links/Notizen", "Text"];
+
+    let snippets = [];
+    let activeCategory = "ALL";
+    let searchQuery = "";
+    let bannerTimeoutId = null;
+
+    // DOM-Referenzen sammeln
+    const dom = {
+      snippetForm: document.getElementById("snippetForm"),
+      editingId: document.getElementById("editingId"),
+      formHeading: document.getElementById("formHeading").querySelector("span:last-child"),
+      cancelEditBtn: document.getElementById("cancelEditBtn"),
+      titleInput: document.getElementById("titleInput"),
+      languageSelect: document.getElementById("languageSelect"),
+      tagInput: document.getElementById("tagInput"),
+      codeInput: document.getElementById("codeInput"),
+      charCounter: document.getElementById("charCounter"),
+      clearFormBtn: document.getElementById("clearFormBtn"),
+      saveBtnLabel: document.getElementById("saveBtnLabel"),
+      searchInput: document.getElementById("searchInput"),
+      resetFiltersBtn: document.getElementById("resetFiltersBtn"),
+      filterChips: document.querySelectorAll(".filter-chip"),
+      snippetsContainer: document.getElementById("snippetsContainer"),
+      snippetCountBadge: document.getElementById("snippetCountBadge"),
+      exportJsonBtn: document.getElementById("exportJsonBtn"),
+      exportMdBtn: document.getElementById("exportMdBtn"),
+      importBtn: document.getElementById("importBtn"),
+      importFileInput: document.getElementById("importFileInput"),
+      statusBanner: document.getElementById("statusBanner"),
+      statusBannerInner: document.getElementById("statusBannerInner"),
+      statusBannerText: document.getElementById("statusBannerText"),
+      closeBannerBtn: document.getElementById("closeBannerBtn"),
+    };
+
+    // Zeigt ein nicht-blockierendes Statusbanner an (ersetzt alert/confirm)
+    function showBanner(message, tone = "info") {
+      if (bannerTimeoutId) {
+        clearTimeout(bannerTimeoutId);
+      }
+
+      const styles = {
+        info: "bg-indigo-950/80 border-indigo-500/40 text-indigo-200",
+        success: "bg-emerald-950/80 border-emerald-500/40 text-emerald-200",
+        warn: "bg-amber-950/80 border-amber-500/40 text-amber-200",
+        error: "bg-rose-950/80 border-rose-500/40 text-rose-200",
+      };
+
+      dom.statusBannerInner.className =
+        "rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 border " +
+        (styles[tone] || styles.info);
+      dom.statusBannerText.textContent = message;
+      dom.statusBanner.classList.remove("hidden");
+
+      bannerTimeoutId = setTimeout(() => {
+        dom.statusBanner.classList.add("hidden");
+      }, 4200);
+    }
+
+    // Normalisiert eine Kategorie auf bekannte Werte
+    function normalizeCategory(rawCategory) {
+      if (!rawCategory) return "Text";
+      const clean = String(rawCategory).trim();
+      const matched = CATEGORIES.find((cat) => cat.toLowerCase() === clean.toLowerCase());
+      if (matched) return matched;
+      const lower = clean.toLowerCase();
+      if (lower.includes("py")) return "Python";
+      if (lower.includes("pine")) return "Pine Script";
+      if (lower.includes("html") || lower.includes("js") || lower.includes("javascript")) return "HTML/JS";
+      if (lower.includes("link") || lower.includes("notiz")) return "Links/Notizen";
+      return "Text";
+    }
+
+    // Bestimmt die passende Dateiendung für den Download
+    function getExtensionForCategory(category) {
+      switch (normalizeCategory(category)) {
+        case "Python":
+          return ".py";
+        case "Pine Script":
+          return ".pine";
+        case "HTML/JS":
+          return ".html";
+        case "Links/Notizen":
+        case "Text":
+        default:
+          return ".txt";
+      }
+    }
+
+    // Erzeugt einen sicheren Dateinamen ohne problematische Zeichen
+    function sanitizeFilename(title, category) {
+      const ext = getExtensionForCategory(category);
+      const base = (title || "snippet")
+        .toLowerCase()
+        .replace(/[^a-z0-9äöüß_-]+/gi, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 50) || "snippet";
+      return base.endsWith(ext) ? base : `${base}${ext}`;
+    }
+
+    // Liefert Farbakzente je Sprache/Kategorie
+    function getCategoryBadgeClasses(category) {
+      switch (normalizeCategory(category)) {
+        case "Python":
+          return "bg-sky-500/15 text-sky-300 border-sky-500/30";
+        case "Pine Script":
+          return "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30";
+        case "HTML/JS":
+          return "bg-amber-500/15 text-amber-300 border-amber-500/30";
+        case "Links/Notizen":
+          return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+        default:
+          return "bg-slate-700/40 text-slate-300 border-slate-600/50";
+      }
+    }
+
+    // Formatiert Zeitstempel lesbar auf Deutsch
+    function formatTimestamp(isoString) {
+      try {
+        const date = new Date(isoString);
+        if (Number.isNaN(date.getTime())) return "Unbekannt";
+        return date.toLocaleString("de-DE", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      } catch {
+        return "Unbekannt";
+      }
+    }
+
+    // Lädt Snippets aus localStorage mit Fehlerbehandlung
+    function loadSnippets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          snippets = [];
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+          snippets = [];
+          showBanner("Gespeicherte Daten hatten ein unerwartetes Format; Liste wurde geleert.", "warn");
+          return;
+        }
+        snippets = parsed
+          .filter((item) => item && typeof item.code === "string")
+          .map((item, idx) => ({
+            id: typeof item.id === "string" && item.id ? item.id : `snip_${Date.now()}_${idx}`,
+            title: typeof item.title === "string" && item.title.trim() ? item.title.trim() : `Snippet #${idx + 1}`,
+            category: normalizeCategory(item.category),
+            tag: typeof item.tag === "string" ? item.tag.trim() : "",
+            code: item.code,
+            updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date().toISOString(),
+          }));
+      } catch (err) {
+        console.error("Fehler beim Laden aus localStorage:", err);
+        snippets = [];
+        showBanner("Lokaler Speicher konnte nicht gelesen werden.", "error");
+      }
+    }
+
+    // Speichert Snippets sicher in localStorage
+    function saveSnippetsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snippets));
+        return true;
+      } catch (err) {
+        console.error("Fehler beim Speichern in localStorage:", err);
+        showBanner("Speichern fehlgeschlagen (möglicherweise ist der Browser-Speicher voll).", "error");
+        return false;
+      }
+    }
+
+    // Aktualisiert Zeichenzähler im Eingabefeld
+    function updateCharCounter() {
+      const len = dom.codeInput.value.length;
+      dom.charCounter.textContent = `${len.toLocaleString("de-DE")} ${len === 1 ? "Zeichen" : "Zeichen"}`;
+    }
+
+    // Setzt das Formular auf den Erstellen-Modus zurück
+    function resetForm(clearCode = true) {
+      dom.editingId.value = "";
+      dom.formHeading.textContent = "Neues Snippet einfügen";
+      dom.saveBtnLabel.textContent = "Speichern";
+      dom.cancelEditBtn.classList.add("hidden");
+      dom.titleInput.value = "";
+      dom.tagInput.value = "";
+      if (clearCode) {
+        dom.codeInput.value = "";
+      }
+      updateCharCounter();
+    }
+
+    // Lädt ein bestehendes Snippet zur Bearbeitung in das Formular
+    function startEditingSnippet(id) {
+      const target = snippets.find((s) => s.id === id);
+      if (!target) return;
+
+      dom.editingId.value = target.id;
+      dom.titleInput.value = target.title;
+      dom.languageSelect.value = normalizeCategory(target.category);
+      dom.tagInput.value = target.tag || "";
+      dom.codeInput.value = target.code;
+      dom.formHeading.textContent = "Snippet bearbeiten";
+      dom.saveBtnLabel.textContent = "Änderungen speichern";
+      dom.cancelEditBtn.classList.remove("hidden");
+      updateCharCounter();
+
+      dom.titleInput.focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showBanner(`„${target.title}“ zum Bearbeiten geladen.`, "info");
+    }
+
+    // Kopiert Text zuverlässig in die Zwischenablage (inkl. Fallback für iFrames)
+    async function copyTextToClipboard(text, successMessage = "In die Zwischenablage kopiert!") {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showBanner(successMessage, "success");
+          return true;
+        }
+      } catch {
+        // Fallback unten verwenden
+      }
+
+      try {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = text;
+        tempArea.setAttribute("readonly", "");
+        tempArea.style.position = "fixed";
+        tempArea.style.left = "-9999px";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(tempArea);
+        if (ok) {
+          showBanner(successMessage, "success");
+          return true;
+        }
+      } catch {
+        // Ignorieren und Fehlermeldung anzeigen
+      }
+
+      showBanner("Kopieren war in diesem Browser-Kontext nicht möglich.", "error");
+      return false;
+    }
+
+    // Löst den Download einer einzelnen Datei aus
+    function triggerFileDownload(filename, content, mimeType = "text/plain;charset=utf-8") {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showBanner(`Download gestartet: ${filename}`, "success");
+      } catch (err) {
+        console.error("Download-Fehler:", err);
+        showBanner("Datei-Download konnte nicht gestartet werden.", "error");
+      }
+    }
+
+    // Filtert Snippets nach aktueller Kategorie und Suchanfrage
+    function getFilteredSnippets() {
+      const q = searchQuery.trim().toLowerCase();
+      return snippets.filter((item) => {
+        const matchesCategory = activeCategory === "ALL" || normalizeCategory(item.category) === activeCategory;
+        if (!matchesCategory) return false;
+
+        if (!q) return true;
+        const haystack = [item.title, item.category, item.tag, item.code]
+          .join("\n")
+          .toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    // Aktualisiert die Filter-Chips und Zähler
+    function updateFilterUI() {
+      const counts = {
+        ALL: snippets.length,
+        Python: 0,
+        "Pine Script": 0,
+        "HTML/JS": 0,
+        "Links/Notizen": 0,
+        Text: 0,
+      };
+
+      for (const s of snippets) {
+        const cat = normalizeCategory(s.category);
+        counts[cat] = (counts[cat] || 0) + 1;
+      }
+
+      dom.snippetCountBadge.textContent = `${snippets.length} ${snippets.length === 1 ? "Snippet" : "Snippets"}`;
+
+      dom.filterChips.forEach((chip) => {
+        const filterKey = chip.dataset.filter;
+        const isActive = activeCategory === filterKey;
+        const label = filterKey === "ALL" ? "Alle" : filterKey;
+        const count = counts[filterKey] ?? 0;
+
+        chip.textContent = `${label} (${count})`;
+        chip.className = isActive
+          ? "filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white border border-indigo-500 shadow-sm transition cursor-pointer"
+          : "filter-chip px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-950 text-slate-300 hover:text-white hover:bg-surface-850 border border-slate-700/80 transition cursor-pointer";
+      });
+    }
+
+    // Rendert die Liste der gefilterten Snippets sauber mit DOM-Methoden
+    function renderSnippets() {
+      updateFilterUI();
+      const filtered = getFilteredSnippets();
+      dom.snippetsContainer.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const emptyCard = document.createElement("div");
+        emptyCard.className =
+          "bg-surface-900 border border-dashed border-slate-700/90 rounded-2xl p-8 sm:p-10 text-center space-y-2";
+
+        const titleEl = document.createElement("p");
+        titleEl.className = "text-sm sm:text-base font-semibold text-slate-200";
+        titleEl.textContent =
+          snippets.length === 0
+            ? "Noch keine Snippets gespeichert"
+            : "Keine passenden Snippets gefunden";
+
+        const hintEl = document.createElement("p");
+        hintEl.className = "text-xs sm:text-sm text-slate-400 max-w-md mx-auto";
+        hintEl.textContent =
+          snippets.length === 0
+            ? "Füge links deinen ersten Code, ein Pine Script, HTML/JS oder Links/Notizen ein und klicke auf „Speichern“."
+            : "Passe deinen Suchbegriff an oder wähle eine andere Kategorie bzw. „Alle“.";
+
+        emptyCard.appendChild(titleEl);
+        emptyCard.appendChild(hintEl);
+        dom.snippetsContainer.appendChild(emptyCard);
+        return;
+      }
+
+      filtered.forEach((snippet) => {
+        const card = document.createElement("article");
+        card.className =
+          "bg-surface-900 border border-slate-800/90 hover:border-slate-700/90 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-lg shadow-black/20 transition";
+
+        // Kopfzeile der Karte
+        const topRow = document.createElement("div");
+        topRow.className = "flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3";
+
+        const metaLeft = document.createElement("div");
+        metaLeft.className = "space-y-1.5 min-w-0";
+
+        const badgesRow = document.createElement("div");
+        badgesRow.className = "flex flex-wrap items-center gap-2";
+
+        const catBadge = document.createElement("span");
+        catBadge.className =
+          "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border " +
+          getCategoryBadgeClasses(snippet.category);
+        catBadge.textContent = normalizeCategory(snippet.category);
+        badgesRow.appendChild(catBadge);
+
+        if (snippet.tag) {
+          const tagBadge = document.createElement("span");
+          tagBadge.className =
+            "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700/70";
+          tagBadge.textContent = `#${snippet.tag}`;
+          badgesRow.appendChild(tagBadge);
+        }
+
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "text-[11px] text-slate-500";
+        timeSpan.textContent = formatTimestamp(snippet.updatedAt);
+        badgesRow.appendChild(timeSpan);
+
+        const titleHeading = document.createElement("h3");
+        titleHeading.className = "text-base font-semibold text-white break-words";
+        titleHeading.textContent = snippet.title;
+
+        metaLeft.appendChild(badgesRow);
+        metaLeft.appendChild(titleHeading);
+
+        // Aktionsbuttons (Kopieren, Download, Bearbeiten, Löschen)
+        const actionsRow = document.createElement("div");
+        actionsRow.className = "flex flex-wrap items-center gap-1.5 shrink-0";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className =
+          "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition cursor-pointer";
+        copyBtn.textContent = "Kopieren";
+        copyBtn.addEventListener("click", async () => {
+          const copied = await copyTextToClipboard(snippet.code, `„${snippet.title}“ kopiert!`);
+          if (copied) {
+            copyBtn.textContent = "Kopiert ✓";
+            setTimeout(() => {
+              copyBtn.textContent = "Kopieren";
+            }, 1600);
+          }
+        });
+
+        const downloadBtn = document.createElement("button");
+        downloadBtn.type = "button";
+        const filename = sanitizeFilename(snippet.title, snippet.category);
+        downloadBtn.className =
+          "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface-850 hover:bg-surface-800 text-slate-200 border border-slate-700/80 transition cursor-pointer";
+        downloadBtn.textContent = `Download (${getExtensionForCategory(snippet.category)})`;
+        downloadBtn.addEventListener("click", () => {
+          triggerFileDownload(filename, snippet.code);
+        });
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className =
+          "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface-850 hover:bg-surface-800 text-slate-300 hover:text-white border border-slate-700/80 transition cursor-pointer";
+        editBtn.textContent = "Bearbeiten";
+        editBtn.addEventListener("click", () => {
+          startEditingSnippet(snippet.id);
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className =
+          "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition cursor-pointer";
+        deleteBtn.textContent = "Löschen";
+        deleteBtn.addEventListener("click", () => {
+          snippets = snippets.filter((item) => item.id !== snippet.id);
+          if (dom.editingId.value === snippet.id) {
+            resetForm(true);
+          }
+          if (saveSnippetsToStorage()) {
+            renderSnippets();
+            showBanner(`„${snippet.title}“ wurde gelöscht.`, "info");
+          }
+        });
+
+        actionsRow.appendChild(copyBtn);
+        actionsRow.appendChild(downloadBtn);
+        actionsRow.appendChild(editBtn);
+        actionsRow.appendChild(deleteBtn);
+
+        topRow.appendChild(metaLeft);
+        topRow.appendChild(actionsRow);
+
+        // Code-Vorschau
+        const preEl = document.createElement("pre");
+        preEl.className =
+          "bg-surface-950 border border-slate-800 rounded-xl p-3.5 overflow-x-auto max-h-72 font-mono text-xs sm:text-[13px] leading-relaxed text-slate-200";
+        const codeEl = document.createElement("code");
+        codeEl.textContent = snippet.code;
+        preEl.appendChild(codeEl);
+
+        card.appendChild(topRow);
+        card.appendChild(preEl);
+        dom.snippetsContainer.appendChild(card);
+      });
+    }
+
+    // Exportiert alle Snippets als JSON-Backup
+    function exportAsJson() {
+      if (snippets.length === 0) {
+        showBanner("Es gibt aktuell keine Snippets zum Exportieren.", "warn");
+        return;
+      }
+      const payload = {
+        app: "Code Paste Box",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        snippets,
+      };
+      const stamp = new Date().toISOString().slice(0, 10);
+      triggerFileDownload(
+        `code-paste-box-backup-${stamp}.json`,
+        JSON.stringify(payload, null, 2),
+        "application/json;charset=utf-8"
+      );
+    }
+
+    // Exportiert alle Snippets als übersichtliche Markdown-Datei
+    function exportAsMarkdown() {
+      if (snippets.length === 0) {
+        showBanner("Es gibt aktuell keine Snippets zum Exportieren.", "warn");
+        return;
+      }
+
+      const fenceMap = {
+        Python: "python",
+        "Pine Script": "pine",
+        "HTML/JS": "html",
+        "Links/Notizen": "text",
+        Text: "text",
+      };
+
+      const sections = snippets.map((item, idx) => {
+        const cat = normalizeCategory(item.category);
+        const fence = fenceMap[cat] || "text";
+        const tagPart = item.tag ? ` | Tag: \`${item.tag}\`` : "";
+        const safeCode = item.code.replace(/```/g, "`` `");
+        return [
+          `## ${idx + 1}. ${item.title}`,
+          `- **Sprache/Kategorie:** ${cat}${tagPart}`,
+          `- **Aktualisiert:** ${formatTimestamp(item.updatedAt)}`,
+          "",
+          `\`\`\`${fence}`,
+          safeCode,
+          "```",
+        ].join("\n");
+      });
+
+      const markdownDoc = [
+        "# Code Paste Box — Export",
+        "",
+        `Exportiert am: ${new Date().toLocaleString("de-DE")}`,
+        "",
+        sections.join("\n\n---\n\n"),
+        "",
+      ].join("\n");
+
+      const stamp = new Date().toISOString().slice(0, 10);
+      triggerFileDownload(`code-paste-box-${stamp}.md`, markdownDoc, "text/markdown;charset=utf-8");
+    }
+
+    // Parst importierte Markdown-Texte grob in Snippets zurück
+    function parseMarkdownImport(markdownText) {
+      const imported = [];
+      const regex = /##\s+(?:\d+\.\s*)?([^\n]+)\n[\s\S]*?```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+      let match;
+      while ((match = regex.exec(markdownText)) !== null) {
+        const title = (match[1] || "Importiertes Snippet").trim();
+        const langHint = (match[2] || "text").trim();
+        const code = (match[3] || "").replace(/\n$/, "");
+        if (code.trim()) {
+          imported.push({
+            id: `snip_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            title,
+            category: normalizeCategory(langHint),
+            tag: "import",
+            code,
+            updatedAt: new Date().toISOString(),
+          });
+        }
+      }
+
+      if (imported.length === 0 && markdownText.trim()) {
+        imported.push({
+          id: `snip_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          title: "Importierte Markdown-Notiz",
+          category: "Links/Notizen",
+          tag: "import",
+          code: markdownText.trim(),
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      return imported;
+    }
+
+    // Verarbeitet hochgeladene JSON- oder Markdown-Dateien beim Import
+    async function handleImportFile(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        let incoming = [];
+
+        const trimmed = text.trim();
+        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+          const parsed = JSON.parse(trimmed);
+          const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed.snippets) ? parsed.snippets : [];
+          incoming = list
+            .filter((item) => item && typeof item.code === "string" && item.code.trim())
+            .map((item, i) => ({
+              id: `snip_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+              title: typeof item.title === "string" && item.title.trim() ? item.title.trim() : `Import #${i + 1}`,
+              category: normalizeCategory(item.category),
+              tag: typeof item.tag === "string" ? item.tag.trim() : "",
+              code: item.code,
+              updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date().toISOString(),
+            }));
+        } else {
+          incoming = parseMarkdownImport(text);
+        }
+
+        if (incoming.length === 0) {
+          showBanner("In der ausgewählten Datei wurden keine gültigen Snippets gefunden.", "warn");
+          return;
+        }
+
+        // Duplikate anhand von Titel + Code vermeiden
+        const existingSignatures = new Set(snippets.map((s) => `${s.title}::${s.code}`));
+        const uniqueNew = incoming.filter((item) => !existingSignatures.has(`${item.title}::${item.code}`));
+
+        snippets = [...uniqueNew, ...snippets];
+        if (saveSnippetsToStorage()) {
+          renderSnippets();
+          showBanner(
+            `${uniqueNew.length} neue ${uniqueNew.length === 1 ? "Snippet" : "Snippets"} importiert (${incoming.length - uniqueNew.length} Duplikate übersprungen).`,
+            "success"
+          );
+        }
+      } catch (err) {
+        console.error("Import-Fehler:", err);
+        showBanner("Import fehlgeschlagen: Bitte eine gültige JSON- oder Markdown-Datei wählen.", "error");
+      } finally {
+        dom.importFileInput.value = "";
+      }
+    }
+
+    // Event-Listener registrieren
+    dom.snippetForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const rawCode = dom.codeInput.value;
+      if (!rawCode.trim()) {
+        showBanner("Bitte zuerst Code, eine Notiz oder einen Link in das Textfeld einfügen.", "warn");
+        dom.codeInput.focus();
+        return;
+      }
+
+      const category = normalizeCategory(dom.languageSelect.value);
+      const tag = dom.tagInput.value.trim();
+      const autoTitle = `${category} Snippet ${snippets.length + 1}`;
+      const title = dom.titleInput.value.trim() || autoTitle;
+      const nowIso = new Date().toISOString();
+      const editId = dom.editingId.value;
+
+      if (editId) {
+        const idx = snippets.findIndex((s) => s.id === editId);
+        if (idx !== -1) {
+          snippets[idx] = {
+            ...snippets[idx],
+            title,
+            category,
+            tag,
+            code: rawCode,
+            updatedAt: nowIso,
+          };
+          if (saveSnippetsToStorage()) {
+            resetForm(true);
+            renderSnippets();
+            showBanner(`„${title}“ aktualisiert.`, "success");
+          }
+          return;
+        }
+      }
+
+      const newSnippet = {
+        id: `snip_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        title,
+        category,
+        tag,
+        code: rawCode,
+        updatedAt: nowIso,
+      };
+
+      snippets = [newSnippet, ...snippets];
+      if (saveSnippetsToStorage()) {
+        resetForm(true);
+        renderSnippets();
+        showBanner(`„${title}“ gespeichert.`, "success");
+      }
+    });
+
+    dom.codeInput.addEventListener("input", updateCharCounter);
+
+    dom.clearFormBtn.addEventListener("click", () => {
+      resetForm(true);
+      showBanner("Eingabefelder geleert.", "info");
+    });
+
+    dom.cancelEditBtn.addEventListener("click", () => {
+      resetForm(true);
+      showBanner("Bearbeitung abgebrochen.", "info");
+    });
+
+    dom.searchInput.addEventListener("input", (event) => {
+      searchQuery = event.target.value || "";
+      renderSnippets();
+    });
+
+    dom.resetFiltersBtn.addEventListener("click", () => {
+      activeCategory = "ALL";
+      searchQuery = "";
+      dom.searchInput.value = "";
+      renderSnippets();
+      showBanner("Suche und Filter zurückgesetzt.", "info");
+    });
+
+    dom.filterChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        activeCategory = chip.dataset.filter || "ALL";
+        renderSnippets();
+      });
+    });
+
+    dom.exportJsonBtn.addEventListener("click", exportAsJson);
+    dom.exportMdBtn.addEventListener("click", exportAsMarkdown);
+
+    dom.importBtn.addEventListener("click", () => {
+      dom.importFileInput.click();
+    });
+
+    dom.importFileInput.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      handleImportFile(file);
+    });
+
+    dom.closeBannerBtn.addEventListener("click", () => {
+      dom.statusBanner.classList.add("hidden");
+    });
+
+    // Initialisierung beim Laden der Seite
+    loadSnippets();
+    updateCharCounter();
+    renderSnippets();
+  </script>
+</body>
+</html>
