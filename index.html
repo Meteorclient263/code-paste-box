@@ -31,7 +31,6 @@
     };
   </script>
   <style>
-    /* Fein abgestimmte Scrollbars für dunkles Code-Interface */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -49,7 +48,6 @@
   </style>
 </head>
 <body class="bg-surface-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
-  <!-- Kopfzeile mit Titel, Status und Export/Import -->
   <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-surface-950/90 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="flex items-center gap-3">
@@ -72,7 +70,6 @@
         </div>
       </div>
 
-      <!-- Export- und Import-Aktionen -->
       <div class="flex flex-wrap items-center gap-2">
         <button
           id="exportJsonBtn"
@@ -116,12 +113,11 @@
           </svg>
           <span>Import</span>
         </button>
-        <input id="importFileInput" type="file" accept=".json,.md,.markdown,.txt" class="hidden" />
+        <input id="importFileInput" type="file" accept=".json,.md,.markdown,.txt,.pine,.py,.html" class="hidden" />
       </div>
     </div>
   </header>
 
-  <!-- Status-Banner (ersetzt Browser-Alerts sauber und barrierefrei) -->
   <div id="statusBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
     <div id="statusBannerInner" class="rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 border">
       <span id="statusBannerText" class="font-medium"></span>
@@ -131,9 +127,7 @@
     </div>
   </div>
 
-  <!-- Hauptbereich: Links Editor/Eingabe, Rechts Suche, Filter & Snippet-Liste -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <!-- Eingabe- und Bearbeitungsbereich -->
     <section aria-label="Neues Snippet erstellen oder bearbeiten" class="lg:col-span-5 bg-surface-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/25 lg:sticky lg:top-24">
       <div class="flex items-center justify-between gap-2 mb-4">
         <h2 id="formHeading" class="text-base font-semibold text-white flex items-center gap-2">
@@ -159,7 +153,7 @@
           <input
             id="titleInput"
             type="text"
-            placeholder="z. B. Discord Bot GitHub Upload oder NQ Range Level"
+            placeholder="z. B. NQ Session Range oder Pine Script v6"
             class="w-full rounded-xl bg-surface-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
           />
         </div>
@@ -173,8 +167,8 @@
               id="languageSelect"
               class="w-full rounded-xl bg-surface-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3 py-2.5 text-sm text-white outline-none transition cursor-pointer"
             >
-              <option value="Python">Python (.py)</option>
               <option value="Pine Script">Pine Script (.pine)</option>
+              <option value="Python">Python (.py)</option>
               <option value="HTML/JS">HTML/JS (.html)</option>
               <option value="Links/Notizen">Links/Notizen (.txt)</option>
               <option value="Text">Text (.txt)</option>
@@ -188,7 +182,7 @@
             <input
               id="tagInput"
               type="text"
-              placeholder="z. B. discord, trading, setup"
+              placeholder="z. B. tradingview, nq, setup"
               class="w-full rounded-xl bg-surface-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
             />
           </div>
@@ -205,7 +199,7 @@
             id="codeInput"
             rows="12"
             required
-            placeholder="Füge hier deinen Code, Pine Script, HTML/JS oder deine Links/Notizen ein..."
+            placeholder="Füge hier dein Pine Script, Python-Code, HTML/JS oder deine Links/Notizen ein..."
             class="w-full rounded-xl bg-surface-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 p-3.5 font-mono text-xs sm:text-[13px] leading-relaxed text-slate-100 placeholder-slate-600 outline-none transition resize-y min-h-[210px]"
           ></textarea>
         </div>
@@ -235,7 +229,6 @@
       </form>
     </section>
 
-    <!-- Such-, Filter- und Ergebnisbereich -->
     <section aria-label="Gespeicherte Snippets" class="lg:col-span-7 space-y-4">
       <div class="bg-surface-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl shadow-black/20">
         <div class="flex flex-col sm:flex-row gap-3">
@@ -261,18 +254,16 @@
           </button>
         </div>
 
-        <!-- Filter-Chips nach Sprache / Kategorie -->
         <div id="filterChips" class="flex flex-wrap items-center gap-2" role="group" aria-label="Nach Sprache filtern">
           <button type="button" data-filter="ALL" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
-          <button type="button" data-filter="Python" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
           <button type="button" data-filter="Pine Script" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
+          <button type="button" data-filter="Python" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
           <button type="button" data-filter="HTML/JS" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
           <button type="button" data-filter="Links/Notizen" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
           <button type="button" data-filter="Text" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"></button>
         </div>
       </div>
 
-      <!-- Container für Snippet-Karten -->
       <div id="snippetsContainer" class="space-y-4"></div>
     </section>
   </main>
@@ -282,16 +273,16 @@
   </footer>
 
   <script>
-    // Zentrale Konstanten & Zustandsvariablen
     const STORAGE_KEY = "code_paste_box_snippets_v1";
-    const CATEGORIES = ["Python", "Pine Script", "HTML/JS", "Links/Notizen", "Text"];
+    const CATEGORIES = ["Pine Script", "Python", "HTML/JS", "Links/Notizen", "Text"];
 
     let snippets = [];
     let activeCategory = "ALL";
     let searchQuery = "";
     let bannerTimeoutId = null;
+    let pendingDeleteId = null;
+    let deleteConfirmTimerId = null;
 
-    // DOM-Referenzen sammeln
     const dom = {
       snippetForm: document.getElementById("snippetForm"),
       editingId: document.getElementById("editingId"),
@@ -319,8 +310,7 @@
       closeBannerBtn: document.getElementById("closeBannerBtn"),
     };
 
-    // Zeigt ein nicht-blockierendes Statusbanner an (ersetzt alert/confirm)
-    function showBanner(message, tone = "info") {
+    function showBanner(message, tone = "info", durationMs = 4200) {
       if (bannerTimeoutId) {
         clearTimeout(bannerTimeoutId);
       }
@@ -338,32 +328,54 @@
       dom.statusBannerText.textContent = message;
       dom.statusBanner.classList.remove("hidden");
 
-      bannerTimeoutId = setTimeout(() => {
-        dom.statusBanner.classList.add("hidden");
-      }, 4200);
+      if (durationMs > 0) {
+        bannerTimeoutId = setTimeout(() => {
+          dom.statusBanner.classList.add("hidden");
+        }, durationMs);
+      }
     }
 
-    // Normalisiert eine Kategorie auf bekannte Werte
     function normalizeCategory(rawCategory) {
       if (!rawCategory) return "Text";
       const clean = String(rawCategory).trim();
       const matched = CATEGORIES.find((cat) => cat.toLowerCase() === clean.toLowerCase());
       if (matched) return matched;
       const lower = clean.toLowerCase();
-      if (lower.includes("py")) return "Python";
-      if (lower.includes("pine")) return "Pine Script";
+      if (lower.includes("pine") || lower.endsWith(".pine")) return "Pine Script";
+      if (lower.includes("py") || lower.endsWith(".py")) return "Python";
       if (lower.includes("html") || lower.includes("js") || lower.includes("javascript")) return "HTML/JS";
       if (lower.includes("link") || lower.includes("notiz")) return "Links/Notizen";
       return "Text";
     }
 
-    // Bestimmt die passende Dateiendung für den Download
+    function detectCategoryFromCode(code, filename = "") {
+      const lowerName = String(filename || "").toLowerCase();
+      if (lowerName.endsWith(".pine")) return "Pine Script";
+      if (lowerName.endsWith(".py")) return "Python";
+      if (lowerName.endsWith(".html") || lowerName.endsWith(".htm")) return "HTML/JS";
+
+      const sample = String(code || "");
+      if (
+        /\/\/@version=\d+/.test(sample) ||
+        /\b(indicator|strategy|library|ta\.|request\.security|plotshape|hline)\b/.test(sample)
+      ) {
+        return "Pine Script";
+      }
+      if (/^\s*(def |class |import |from .+ import )/m.test(sample)) {
+        return "Python";
+      }
+      if (/<!doctype html|<html|<script|<div/i.test(sample)) {
+        return "HTML/JS";
+      }
+      return null;
+    }
+
     function getExtensionForCategory(category) {
       switch (normalizeCategory(category)) {
-        case "Python":
-          return ".py";
         case "Pine Script":
           return ".pine";
+        case "Python":
+          return ".py";
         case "HTML/JS":
           return ".html";
         case "Links/Notizen":
@@ -373,7 +385,19 @@
       }
     }
 
-    // Erzeugt einen sicheren Dateinamen ohne problematische Zeichen
+    function getFenceLangForCategory(category) {
+      switch (normalizeCategory(category)) {
+        case "Pine Script":
+          return "pine";
+        case "Python":
+          return "python";
+        case "HTML/JS":
+          return "html";
+        default:
+          return "text";
+      }
+    }
+
     function sanitizeFilename(title, category) {
       const ext = getExtensionForCategory(category);
       const base = (title || "snippet")
@@ -381,126 +405,28 @@
         .replace(/[^a-z0-9äöüß_-]+/gi, "-")
         .replace(/^-+|-+$/g, "")
         .slice(0, 50) || "snippet";
-      return base.endsWith(ext) ? base : `${base}${ext}`;
+      return base.endsWith(ext) ? base : `${base}${ext}`; }  function getCategoryBadgeClasses(category) { switch (normalizeCategory(category)) { case "Pine Script": return "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30"; case "Python": return "bg-sky-500/15 text-sky-300 border-sky-500/30"; case "HTML/JS": return "bg-amber-500/15 text-amber-300 border-amber-500/30"; case "Links/Notizen": return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"; default: return "bg-slate-700/40 text-slate-300 border-slate-600/50"; } }  function formatTimestamp(isoString) { try { const date = new Date(isoString); if (Number.isNaN(date.getTime())) return "Unbekannt"; return date.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", }); } catch { return "Unbekannt"; } }  function createSnippetId() { return `snip_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; }  function buildAutoTitle(code, category, indexFallback = 1) { const firstNonEmptyLine = code .split(/\r?\n/) .map((line) => line.replace(/^\/\/@version=\d+\vert{}^#\vert{}^\/\/\vert{}^<!--\s*\vert{}\s*-->$/g, "").trim()) .find((line) => line.length > 0); if (firstNonEmptyLine) { return firstNonEmptyLine.slice(0, 60); } return `${normalizeCategory(category)} Snippet #${indexFallback}`; }  function loadSnippets() { try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) { snippets = []; return; } const parsed = JSON.parse(raw); if (!Array.isArray(parsed)) { snippets = []; showBanner("Gespeicherte Daten hatten ein unerwartetes Format; Liste wurde geleert.", "warn"); return; } snippets = parsed .filter((item) => item && typeof item.code === "string") .map((item, idx) => ({ id: typeof item.id === "string" && item.id ? item.id : createSnippetId(), title: typeof item.title === "string" && item.title.trim() ? item.title.trim() : buildAutoTitle(item.code, item.category, idx + 1), category: normalizeCategory(item.category), tag: typeof item.tag === "string" ? item.tag.trim() : "", code: item.code, updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date().toISOString(), })); } catch (err) { console.error("Fehler beim Laden aus localStorage:", err); snippets = []; showBanner("Lokaler Speicher konnte nicht gelesen werden.", "error"); } }  function saveSnippetsToStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snippets)); return true; } catch (err) { console.error("Fehler beim Speichern in localStorage:", err); showBanner("Speichern fehlgeschlagen (möglicherweise ist der Browser-Speicher voll).", "error"); return false; } }  function updateCharCounter() { const len = dom.codeInput.value.length; dom.charCounter.textContent = `${len.toLocaleString("de-DE")} ${len === 1 ? "Zeichen" : "Zeichen"}`; }  function resetForm(clearCode = true) { dom.editingId.value = ""; dom.formHeading.textContent = "Neues Snippet einfügen"; dom.saveBtnLabel.textContent = "Speichern"; dom.cancelEditBtn.classList.add("hidden"); dom.titleInput.value = ""; dom.tagInput.value = ""; if (clearCode) { dom.codeInput.value = ""; } updateCharCounter(); }  function startEditingSnippet(id) { const target = snippets.find((s) => s.id === id); if (!target) return;  dom.editingId.value = target.id; dom.titleInput.value = target.title; dom.languageSelect.value = normalizeCategory(target.category); dom.tagInput.value = target.tag \vert{}\vert{} ""; dom.codeInput.value = target.code; dom.formHeading.textContent = "Snippet bearbeiten"; dom.saveBtnLabel.textContent = "Änderungen speichern"; dom.cancelEditBtn.classList.remove("hidden"); updateCharCounter();  dom.titleInput.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); showBanner(`„${target.title}“ zum Bearbeiten geladen.`, "info");
     }
 
-    // Liefert Farbakzente je Sprache/Kategorie
-    function getCategoryBadgeClasses(category) {
-      switch (normalizeCategory(category)) {
-        case "Python":
-          return "bg-sky-500/15 text-sky-300 border-sky-500/30";
-        case "Pine Script":
-          return "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30";
-        case "HTML/JS":
-          return "bg-amber-500/15 text-amber-300 border-amber-500/30";
-        case "Links/Notizen":
-          return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
-        default:
-          return "bg-slate-700/40 text-slate-300 border-slate-600/50";
-      }
-    }
-
-    // Formatiert Zeitstempel lesbar auf Deutsch
-    function formatTimestamp(isoString) {
-      try {
-        const date = new Date(isoString);
-        if (Number.isNaN(date.getTime())) return "Unbekannt";
-        return date.toLocaleString("de-DE", {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        });
-      } catch {
-        return "Unbekannt";
-      }
-    }
-
-    // Lädt Snippets aus localStorage mit Fehlerbehandlung
-    function loadSnippets() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          snippets = [];
-          return;
-        }
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) {
-          snippets = [];
-          showBanner("Gespeicherte Daten hatten ein unerwartetes Format; Liste wurde geleert.", "warn");
-          return;
-        }
-        snippets = parsed
-          .filter((item) => item && typeof item.code === "string")
-          .map((item, idx) => ({
-            id: typeof item.id === "string" && item.id ? item.id : `snip_${Date.now()}_${idx}`,
-            title: typeof item.title === "string" && item.title.trim() ? item.title.trim() : `Snippet #${idx + 1}`,
-            category: normalizeCategory(item.category),
-            tag: typeof item.tag === "string" ? item.tag.trim() : "",
-            code: item.code,
-            updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date().toISOString(),
-          }));
-      } catch (err) {
-        console.error("Fehler beim Laden aus localStorage:", err);
-        snippets = [];
-        showBanner("Lokaler Speicher konnte nicht gelesen werden.", "error");
-      }
-    }
-
-    // Speichert Snippets sicher in localStorage
-    function saveSnippetsToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(snippets));
-        return true;
-      } catch (err) {
-        console.error("Fehler beim Speichern in localStorage:", err);
-        showBanner("Speichern fehlgeschlagen (möglicherweise ist der Browser-Speicher voll).", "error");
-        return false;
-      }
-    }
-
-    // Aktualisiert Zeichenzähler im Eingabefeld
-    function updateCharCounter() {
-      const len = dom.codeInput.value.length;
-      dom.charCounter.textContent = `${len.toLocaleString("de-DE")} ${len === 1 ? "Zeichen" : "Zeichen"}`;
-    }
-
-    // Setzt das Formular auf den Erstellen-Modus zurück
-    function resetForm(clearCode = true) {
-      dom.editingId.value = "";
-      dom.formHeading.textContent = "Neues Snippet einfügen";
-      dom.saveBtnLabel.textContent = "Speichern";
-      dom.cancelEditBtn.classList.add("hidden");
-      dom.titleInput.value = "";
-      dom.tagInput.value = "";
-      if (clearCode) {
-        dom.codeInput.value = "";
-      }
-      updateCharCounter();
-    }
-
-    // Lädt ein bestehendes Snippet zur Bearbeitung in das Formular
-    function startEditingSnippet(id) {
+    function deleteSnippet(id) {
       const target = snippets.find((s) => s.id === id);
       if (!target) return;
 
-      dom.editingId.value = target.id;
-      dom.titleInput.value = target.title;
-      dom.languageSelect.value = normalizeCategory(target.category);
-      dom.tagInput.value = target.tag || "";
-      dom.codeInput.value = target.code;
-      dom.formHeading.textContent = "Snippet bearbeiten";
-      dom.saveBtnLabel.textContent = "Änderungen speichern";
-      dom.cancelEditBtn.classList.remove("hidden");
-      updateCharCounter();
-
-      dom.titleInput.focus();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      showBanner(`„${target.title}“ zum Bearbeiten geladen.`, "info");
+      snippets = snippets.filter((s) => s.id !== id);
+      if (dom.editingId.value === id) {
+        resetForm(true);
+      }
+      pendingDeleteId = null;
+      if (deleteConfirmTimerId) {
+        clearTimeout(deleteConfirmTimerId);
+        deleteConfirmTimerId = null;
+      }
+      if (saveSnippetsToStorage()) {
+        renderSnippets();
+        showBanner(`„${target.title}“ wurde gelöscht.`, "success");
+      }
     }
 
-    // Kopiert Text zuverlässig in die Zwischenablage (inkl. Fallback für iFrames)
     async function copyTextToClipboard(text, successMessage = "In die Zwischenablage kopiert!") {
       try {
         if (navigator.clipboard && window.isSecureContext) {
@@ -527,14 +453,13 @@
           return true;
         }
       } catch {
-        // Ignorieren und Fehlermeldung anzeigen
+        // Ignorieren
       }
 
       showBanner("Kopieren war in diesem Browser-Kontext nicht möglich.", "error");
       return false;
     }
 
-    // Löst den Download einer einzelnen Datei aus
     function triggerFileDownload(filename, content, mimeType = "text/plain;charset=utf-8") {
       try {
         const blob = new Blob([content], { type: mimeType });
@@ -546,14 +471,123 @@
         link.click();
         document.body.removeChild(link);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showBanner(`Download gestartet: ${filename}`, "success");
-      } catch (err) {
-        console.error("Download-Fehler:", err);
-        showBanner("Datei-Download konnte nicht gestartet werden.", "error");
-      }
+        showBanner(`Download gestartet: ${filename}`, "success"); } catch (err) { console.error("Download-Fehler:", err); showBanner("Datei-Download konnte nicht gestartet werden.", "error"); } }  function exportAsJson() { const payload = { exportedAt: new Date().toISOString(), app: "Code Paste Box", snippets, }; const stamp = new Date().toISOString().slice(0, 10); triggerFileDownload( `code-paste-box-backup-${stamp}.json`,
+        JSON.stringify(payload, null, 2),
+        "application/json;charset=utf-8"
+      );
     }
 
-    // Filtert Snippets nach aktueller Kategorie und Suchanfrage
+    function exportAsMarkdown() {
+      const stamp = new Date().toISOString().slice(0, 10);
+      const lines = [
+        "# Code Paste Box — Export",
+        "",
+        `Exportiert am: ${formatTimestamp(new Date().toISOString())}`,
+        "",
+      ];
+
+      snippets.forEach((s, index) => {
+        const fence = getFenceLangForCategory(s.category);
+        lines.push(`## ${index + 1}.${s.title}`);
+        lines.push(`- **Sprache:** ${normalizeCategory(s.category)}`); if (s.tag) { lines.push(`- **Tag:** #${s.tag}`);
+        }
+        lines.push(`- **Aktualisiert:** ${formatTimestamp(s.updatedAt)}`);
+        lines.push("");
+        lines.push(`\`\`\`${fence}`);
+        lines.push(s.code);
+        lines.push("```");
+        lines.push("");
+      });
+
+      triggerFileDownload(`code-paste-box-${stamp}.md`, lines.join("\n"), "text/markdown;charset=utf-8");
+    }
+
+    function parseMarkdownImport(mdText) {
+      const imported = [];
+      const blockRegex = /###?\s+(.+?)\r?\n([\s\S]*?)```([a-zA-Z0-9_+-]*)\r?\n([\s\S]*?)```/g;
+      let match;
+      while ((match = blockRegex.exec(mdText)) !== null) {
+        const rawTitle = match[1].replace(/^\d+\.\s*/, "").trim();
+        const metaPart = match[2] || "";
+        const fenceHint = (match[3] || "").trim();
+        const code = match[4].replace(/\r?\n$/, "");
+
+        const langMatch = metaPart.match(/\*\*Sprache:\*\*\s*([^\n]+)/i);
+        const tagMatch = metaPart.match(/\*\*Tag:\*\*\s*#?([^\n]+)/i);
+        const category = normalizeCategory(langMatch ? langMatch[1] : fenceHint);
+
+        imported.push({
+          id: createSnippetId(),
+          title: rawTitle || buildAutoTitle(code, category, imported.length + 1),
+          category,
+          tag: tagMatch ? tagMatch[1].trim() : "",
+          code,
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      return imported;
+    }
+
+    function handleImportFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || "");
+          const lowerName = file.name.toLowerCase();
+          let incoming = [];
+
+          if (lowerName.endsWith(".json") || (!lowerName.endsWith(".pine") && !lowerName.endsWith(".py") && !lowerName.endsWith(".html") && !lowerName.endsWith(".md") && !lowerName.endsWith(".markdown") && (text.trim().startsWith("{") || text.trim().startsWith("[")))) {
+            const parsed = JSON.parse(text);
+            const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed.snippets) ? parsed.snippets : [];
+            incoming = list
+              .filter((item) => item && typeof item.code === "string")
+              .map((item, idx) => ({
+                id: createSnippetId(),
+                title: typeof item.title === "string" && item.title.trim() ? item.title.trim() : buildAutoTitle(item.code, item.category, idx + 1),
+                category: normalizeCategory(item.category),
+                tag: typeof item.tag === "string" ? item.tag.trim() : "",
+                code: item.code,
+                updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date().toISOString(),
+              }));
+          } else if (lowerName.endsWith(".md") || lowerName.endsWith(".markdown")) {
+            incoming = parseMarkdownImport(text);
+          } else if (text.trim()) {
+            const detected = detectCategoryFromCode(text, file.name) || "Text";
+            incoming = [{
+              id: createSnippetId(),
+              title: file.name.replace(/\.[^.]+$/, "") || buildAutoTitle(text, detected, 1),
+              category: detected,
+              tag: "",
+              code: text,
+              updatedAt: new Date().toISOString(),
+            }];
+          }
+
+          if (incoming.length === 0) {
+            showBanner("Keine importierbaren Snippets in der Datei gefunden.", "warn");
+            return;
+          }
+
+          snippets = [...incoming, ...snippets];
+          if (saveSnippetsToStorage()) {
+            renderSnippets();
+            showBanner(`${incoming.length} ${incoming.length === 1 ? "Snippet" : "Snippets"} importiert.`, "success");
+          }
+        } catch (err) {
+          console.error("Import-Fehler:", err);
+          showBanner("Datei konnte nicht importiert werden (ungültiges Format).", "error");
+        } finally {
+          dom.importFileInput.value = "";
+        }
+      };
+      reader.onerror = () => {
+        showBanner("Datei konnte nicht gelesen werden.", "error");
+        dom.importFileInput.value = "";
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
     function getFilteredSnippets() {
       const q = searchQuery.trim().toLowerCase();
       return snippets.filter((item) => {
@@ -568,12 +602,11 @@
       });
     }
 
-    // Aktualisiert die Filter-Chips und Zähler
     function updateFilterUI() {
       const counts = {
         ALL: snippets.length,
-        Python: 0,
         "Pine Script": 0,
+        Python: 0,
         "HTML/JS": 0,
         "Links/Notizen": 0,
         Text: 0,
@@ -599,7 +632,6 @@
       });
     }
 
-    // Rendert die Liste der gefilterten Snippets sauber mit DOM-Methoden
     function renderSnippets() {
       updateFilterUI();
       const filtered = getFilteredSnippets();
@@ -635,7 +667,6 @@
         card.className =
           "bg-surface-900 border border-slate-800/90 hover:border-slate-700/90 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-lg shadow-black/20 transition";
 
-        // Kopfzeile der Karte
         const topRow = document.createElement("div");
         topRow.className = "flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3";
 
@@ -672,7 +703,6 @@
         metaLeft.appendChild(badgesRow);
         metaLeft.appendChild(titleHeading);
 
-        // Aktionsbuttons (Kopieren, Download, Bearbeiten, Löschen)
         const actionsRow = document.createElement("div");
         actionsRow.className = "flex flex-wrap items-center gap-1.5 shrink-0";
 
@@ -712,17 +742,24 @@
 
         const deleteBtn = document.createElement("button");
         deleteBtn.type = "button";
-        deleteBtn.className =
+        const baseDeleteClass =
           "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition cursor-pointer";
-        deleteBtn.textContent = "Löschen";
+        const confirmDeleteClass =
+          "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 transition cursor-pointer";
+        deleteBtn.className = pendingDeleteId === snippet.id ? confirmDeleteClass : baseDeleteClass;
+        deleteBtn.textContent = pendingDeleteId === snippet.id ? "Wirklich löschen?" : "Löschen";
         deleteBtn.addEventListener("click", () => {
-          snippets = snippets.filter((item) => item.id !== snippet.id);
-          if (dom.editingId.value === snippet.id) {
-            resetForm(true);
-          }
-          if (saveSnippetsToStorage()) {
+          if (pendingDeleteId === snippet.id) {
+            deleteSnippet(snippet.id);
+          } else {
+            pendingDeleteId = snippet.id;
+            if (deleteConfirmTimerId) clearTimeout(deleteConfirmTimerId);
+            deleteConfirmTimerId = setTimeout(() => {
+              pendingDeleteId = null;
+              renderSnippets();
+            }, 3500);
             renderSnippets();
-            showBanner(`„${snippet.title}“ wurde gelöscht.`, "info");
+            showBanner(`Klicke erneut auf „Wirklich löschen?“, um „${snippet.title}“ zu entfernen.`, "warn", 3500);
           }
         });
 
@@ -734,10 +771,10 @@
         topRow.appendChild(metaLeft);
         topRow.appendChild(actionsRow);
 
-        // Code-Vorschau
         const preEl = document.createElement("pre");
         preEl.className =
-          "bg-surface-950 border border-slate-800 rounded-xl p-3.5 overflow-x-auto max-h-72 font-mono text-xs sm:text-[13px] leading-relaxed text-slate-200";
+          "rounded-xl bg-surface-950 border border-slate-800/90 p-3.5 overflow-x-auto max-h-80 font-mono text-xs sm:text-[13px] leading-relaxed text-slate-200";
+
         const codeEl = document.createElement("code");
         codeEl.textContent = snippet.code;
         preEl.appendChild(codeEl);
@@ -748,209 +785,69 @@
       });
     }
 
-    // Exportiert alle Snippets als JSON-Backup
-    function exportAsJson() {
-      if (snippets.length === 0) {
-        showBanner("Es gibt aktuell keine Snippets zum Exportieren.", "warn");
-        return;
-      }
-      const payload = {
-        app: "Code Paste Box",
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        snippets,
-      };
-      const stamp = new Date().toISOString().slice(0, 10);
-      triggerFileDownload(
-        `code-paste-box-backup-${stamp}.json`,
-        JSON.stringify(payload, null, 2),
-        "application/json;charset=utf-8"
-      );
-    }
-
-    // Exportiert alle Snippets als übersichtliche Markdown-Datei
-    function exportAsMarkdown() {
-      if (snippets.length === 0) {
-        showBanner("Es gibt aktuell keine Snippets zum Exportieren.", "warn");
-        return;
-      }
-
-      const fenceMap = {
-        Python: "python",
-        "Pine Script": "pine",
-        "HTML/JS": "html",
-        "Links/Notizen": "text",
-        Text: "text",
-      };
-
-      const sections = snippets.map((item, idx) => {
-        const cat = normalizeCategory(item.category);
-        const fence = fenceMap[cat] || "text";
-        const tagPart = item.tag ? ` | Tag: \`${item.tag}\`` : "";
-        const safeCode = item.code.replace(/```/g, "`` `");
-        return [
-          `## ${idx + 1}. ${item.title}`,
-          `- **Sprache/Kategorie:** ${cat}${tagPart}`,
-          `- **Aktualisiert:** ${formatTimestamp(item.updatedAt)}`,
-          "",
-          `\`\`\`${fence}`,
-          safeCode,
-          "```",
-        ].join("\n");
-      });
-
-      const markdownDoc = [
-        "# Code Paste Box — Export",
-        "",
-        `Exportiert am: ${new Date().toLocaleString("de-DE")}`,
-        "",
-        sections.join("\n\n---\n\n"),
-        "",
-      ].join("\n");
-
-      const stamp = new Date().toISOString().slice(0, 10);
-      triggerFileDownload(`code-paste-box-${stamp}.md`, markdownDoc, "text/markdown;charset=utf-8");
-    }
-
-    // Parst importierte Markdown-Texte grob in Snippets zurück
-    function parseMarkdownImport(markdownText) {
-      const imported = [];
-      const regex = /##\s+(?:\d+\.\s*)?([^\n]+)\n[\s\S]*?```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
-      let match;
-      while ((match = regex.exec(markdownText)) !== null) {
-        const title = (match[1] || "Importiertes Snippet").trim();
-        const langHint = (match[2] || "text").trim();
-        const code = (match[3] || "").replace(/\n$/, "");
-        if (code.trim()) {
-          imported.push({
-            id: `snip_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            title,
-            category: normalizeCategory(langHint),
-            tag: "import",
-            code,
-            updatedAt: new Date().toISOString(),
-          });
-        }
-      }
-
-      if (imported.length === 0 && markdownText.trim()) {
-        imported.push({
-          id: `snip_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          title: "Importierte Markdown-Notiz",
-          category: "Links/Notizen",
-          tag: "import",
-          code: markdownText.trim(),
-          updatedAt: new Date().toISOString(),
-        });
-      }
-      return imported;
-    }
-
-    // Verarbeitet hochgeladene JSON- oder Markdown-Dateien beim Import
-    async function handleImportFile(file) {
-      if (!file) return;
-      try {
-        const text = await file.text();
-        let incoming = [];
-
-        const trimmed = text.trim();
-        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-          const parsed = JSON.parse(trimmed);
-          const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed.snippets) ? parsed.snippets : [];
-          incoming = list
-            .filter((item) => item && typeof item.code === "string" && item.code.trim())
-            .map((item, i) => ({
-              id: `snip_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
-              title: typeof item.title === "string" && item.title.trim() ? item.title.trim() : `Import #${i + 1}`,
-              category: normalizeCategory(item.category),
-              tag: typeof item.tag === "string" ? item.tag.trim() : "",
-              code: item.code,
-              updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date().toISOString(),
-            }));
-        } else {
-          incoming = parseMarkdownImport(text);
-        }
-
-        if (incoming.length === 0) {
-          showBanner("In der ausgewählten Datei wurden keine gültigen Snippets gefunden.", "warn");
-          return;
-        }
-
-        // Duplikate anhand von Titel + Code vermeiden
-        const existingSignatures = new Set(snippets.map((s) => `${s.title}::${s.code}`));
-        const uniqueNew = incoming.filter((item) => !existingSignatures.has(`${item.title}::${item.code}`));
-
-        snippets = [...uniqueNew, ...snippets];
-        if (saveSnippetsToStorage()) {
-          renderSnippets();
-          showBanner(
-            `${uniqueNew.length} neue ${uniqueNew.length === 1 ? "Snippet" : "Snippets"} importiert (${incoming.length - uniqueNew.length} Duplikate übersprungen).`,
-            "success"
-          );
-        }
-      } catch (err) {
-        console.error("Import-Fehler:", err);
-        showBanner("Import fehlgeschlagen: Bitte eine gültige JSON- oder Markdown-Datei wählen.", "error");
-      } finally {
-        dom.importFileInput.value = "";
-      }
-    }
-
-    // Event-Listener registrieren
     dom.snippetForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      const rawCode = dom.codeInput.value;
-      if (!rawCode.trim()) {
-        showBanner("Bitte zuerst Code, eine Notiz oder einen Link in das Textfeld einfügen.", "warn");
+      const code = dom.codeInput.value;
+      if (!code || !code.trim()) {
+        showBanner("Bitte füge zuerst einen Code, Text oder Link ein.", "warn");
         dom.codeInput.focus();
         return;
       }
 
       const category = normalizeCategory(dom.languageSelect.value);
       const tag = dom.tagInput.value.trim();
-      const autoTitle = `${category} Snippet ${snippets.length + 1}`;
-      const title = dom.titleInput.value.trim() || autoTitle;
+      const rawTitle = dom.titleInput.value.trim();
+      const editingIdValue = dom.editingId.value.trim();
       const nowIso = new Date().toISOString();
-      const editId = dom.editingId.value;
 
-      if (editId) {
-        const idx = snippets.findIndex((s) => s.id === editId);
+      if (editingIdValue) {
+        const idx = snippets.findIndex((s) => s.id === editingIdValue);
         if (idx !== -1) {
           snippets[idx] = {
             ...snippets[idx],
-            title,
+            title: rawTitle || buildAutoTitle(code, category, idx + 1),
             category,
             tag,
-            code: rawCode,
+            code,
             updatedAt: nowIso,
           };
           if (saveSnippetsToStorage()) {
             resetForm(true);
             renderSnippets();
-            showBanner(`„${title}“ aktualisiert.`, "success");
+            showBanner("Änderungen gespeichert.", "success");
           }
           return;
         }
       }
 
       const newSnippet = {
-        id: `snip_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        title,
+        id: createSnippetId(),
+        title: rawTitle || buildAutoTitle(code, category, snippets.length + 1),
         category,
         tag,
-        code: rawCode,
+        code,
         updatedAt: nowIso,
       };
 
-      snippets = [newSnippet, ...snippets];
+      snippets.unshift(newSnippet);
       if (saveSnippetsToStorage()) {
         resetForm(true);
         renderSnippets();
-        showBanner(`„${title}“ gespeichert.`, "success");
+        showBanner(`„${newSnippet.title}“ gespeichert.`, "success");
       }
     });
 
-    dom.codeInput.addEventListener("input", updateCharCounter);
+    dom.codeInput.addEventListener("input", () => {
+      updateCharCounter();
+      if (!dom.editingId.value && dom.codeInput.value.trim()) {
+        const detected = detectCategoryFromCode(dom.codeInput.value);
+        if (detected && dom.languageSelect.value === "Pine Script" && detected !== "Pine Script") {
+          dom.languageSelect.value = detected;
+        } else if (detected === "Pine Script") {
+          dom.languageSelect.value = "Pine Script";
+        }
+      }
+    });
 
     dom.clearFormBtn.addEventListener("click", () => {
       resetForm(true);
@@ -972,7 +869,7 @@
       searchQuery = "";
       dom.searchInput.value = "";
       renderSnippets();
-      showBanner("Suche und Filter zurückgesetzt.", "info");
+      showBanner("Filter zurückgesetzt.", "info");
     });
 
     dom.filterChips.forEach((chip) => {
@@ -991,14 +888,15 @@
 
     dom.importFileInput.addEventListener("change", (event) => {
       const file = event.target.files && event.target.files[0];
-      handleImportFile(file);
+      if (file) {
+        handleImportFile(file);
+      }
     });
 
     dom.closeBannerBtn.addEventListener("click", () => {
       dom.statusBanner.classList.add("hidden");
     });
 
-    // Initialisierung beim Laden der Seite
     loadSnippets();
     updateCharCounter();
     renderSnippets();
