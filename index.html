@@ -269,7 +269,7 @@
   </main>
 
   <footer class="border-t border-slate-800/70 py-4 px-4 sm:px-6 text-center text-xs text-slate-500">
-    Eigene Snippets bleiben lokal im Browser (<code class="text-slate-400">localStorage</code>); <code class="text-slate-400">.pine</code>-Dateien aus dem GitHub-Repo werden für alle Besucher unter <strong>Pine Script</strong> angezeigt.
+    Eigene Snippets bleiben lokal im Browser (<code class="text-slate-400">localStorage</code>); Dateien aus den Repo-Ordnern (<code class="text-slate-400">Pine/</code>, <code class="text-slate-400">Python/</code>, <code class="text-slate-400">html/</code>, <code class="text-slate-400">txt/</code>) erscheinen automatisch für alle Besucher.
   </footer>
 
   <script>
@@ -278,6 +278,12 @@
     const GITHUB_OWNER = "Meteorclient263";
     const GITHUB_REPO = "code-paste-box";
     const GITHUB_BRANCH = "main";
+    const REPO_FOLDERS = [
+      { folder: "Pine", category: "Pine Script" },
+      { folder: "Python", category: "Python" },
+      { folder: "html", category: "HTML/JS" },
+      { folder: "txt", category: "Text" },
+    ];
 
     let localSnippets = [];
     let repoSnippets = [];
@@ -352,7 +358,7 @@
       if (lower.includes("pine") || lower.endsWith(".pine")) return "Pine Script";
       if (lower.includes("py") || lower.endsWith(".py")) return "Python";
       if (lower.includes("html") || lower.includes("js") || lower.includes("javascript")) return "HTML/JS";
-      if (lower.includes("link") || lower.includes("notiz")) return "Links/Notizen";
+      if (lower.includes("link") || lower.includes("notiz") || lower.includes("note")) return "Links/Notizen";
       return "Text";
     }
 
@@ -413,21 +419,31 @@
         .replace(/[^a-z0-9äöüß_-]+/gi, "-")
         .replace(/^-+|-+$/g, "")
         .slice(0, 50) || "snippet";
-      return base.endsWith(ext) ? base : `${base}${ext}`; }  function getCategoryBadgeClasses(category) { switch (normalizeCategory(category)) { case "Pine Script": return "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30"; case "Python": return "bg-sky-500/15 text-sky-300 border-sky-500/30"; case "HTML/JS": return "bg-amber-500/15 text-amber-300 border-amber-500/30"; case "Links/Notizen": return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"; default: return "bg-slate-700/40 text-slate-300 border-slate-600/50"; } }  function formatTimestamp(isoString) { try { const date = new Date(isoString); if (Number.isNaN(date.getTime())) return "Unbekannt"; return date.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", }); } catch { return "Unbekannt"; } }  function createSnippetId() { return `snip_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; }  function buildAutoTitle(code, category, indexFallback = 1) { const firstNonEmptyLine = code .split(/\r?\n/) .map((line) => line.replace(/^\/\/@version=\d+\vert{}^#\vert{}^\/\/\vert{}^<!--\s*\vert{}\s*-->$/g, "").trim()) .find((line) => line.length > 0); if (firstNonEmptyLine) { return firstNonEmptyLine.slice(0, 60); } return `${normalizeCategory(category)} Snippet #${indexFallback}`; }  function loadSnippets() { try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) { localSnippets = []; return; } const parsed = JSON.parse(raw); if (!Array.isArray(parsed)) { localSnippets = []; showBanner("Gespeicherte Daten hatten ein unerwartetes Format; lokale Liste wurde geleert.", "warn"); return; } localSnippets = parsed .filter((item) => item && typeof item.code === "string") .map((item, idx) => ({ id: typeof item.id === "string" && item.id ? item.id : createSnippetId(), title: typeof item.title === "string" && item.title.trim() ? item.title.trim() : buildAutoTitle(item.code, item.category, idx + 1), category: normalizeCategory(item.category), tag: typeof item.tag === "string" ? item.tag.trim() : "", code: item.code, updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date().toISOString(), source: "local", })); } catch (err) { console.error("Fehler beim Laden aus localStorage:", err); localSnippets = []; showBanner("Lokaler Speicher konnte nicht gelesen werden.", "error"); } }  async function loadRepoPineSnippets() { try { const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/?ref=${encodeURIComponent(GITHUB_BRANCH)}`;
+      return base.endsWith(ext) ? base : `${base}${ext}`; }  function getCategoryBadgeClasses(category) { switch (normalizeCategory(category)) { case "Pine Script": return "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30"; case "Python": return "bg-sky-500/15 text-sky-300 border-sky-500/30"; case "HTML/JS": return "bg-amber-500/15 text-amber-300 border-amber-500/30"; case "Links/Notizen": return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"; default: return "bg-slate-700/40 text-slate-300 border-slate-600/50"; } }  function formatTimestamp(isoString) { try { const date = new Date(isoString); if (Number.isNaN(date.getTime())) return "Unbekannt"; return date.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", }); } catch { return "Unbekannt"; } }  function createSnippetId() { return `snip_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; }  function buildAutoTitle(code, category, indexFallback = 1) { const firstNonEmptyLine = code .split(/\r?\n/) .map((line) => line.replace(/^\/\/@version=\d+\vert{}^#\vert{}^\/\/\vert{}^<!--\s*\vert{}\s*-->$/g, "").trim()) .find((line) => line.length > 0); if (firstNonEmptyLine) { return firstNonEmptyLine.slice(0, 60); } return `${normalizeCategory(category)} Snippet #${indexFallback}`; }  function loadSnippets() { try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) { localSnippets = []; return; } const parsed = JSON.parse(raw); if (!Array.isArray(parsed)) { localSnippets = []; showBanner("Gespeicherte Daten hatten ein unerwartetes Format; lokale Liste wurde geleert.", "warn"); return; } localSnippets = parsed .filter((item) => item && typeof item.code === "string") .map((item, idx) => ({ id: typeof item.id === "string" && item.id ? item.id : createSnippetId(), title: typeof item.title === "string" && item.title.trim() ? item.title.trim() : buildAutoTitle(item.code, item.category, idx + 1), category: normalizeCategory(item.category), tag: typeof item.tag === "string" ? item.tag.trim() : "", code: item.code, updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date().toISOString(), source: "local", })); } catch (err) { console.error("Fehler beim Laden aus localStorage:", err); localSnippets = []; showBanner("Lokaler Speicher konnte nicht gelesen werden.", "error"); } }  async function loadFolderFiles(folderConfig) { try { const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${encodeURIComponent(folderConfig.folder)}?ref=${encodeURIComponent(GITHUB_BRANCH)}`; const res = await fetch(apiUrl, { cache: "no-store" }); if (!res.ok) return [];  const entries = await res.json(); if (!Array.isArray(entries)) return [];  const files = entries.filter((file) => file && file.type === "file" && typeof file.name === "string"); const loaded = await Promise.all( files.map(async (file) => { const rawUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${encodeURIComponent(folderConfig.folder)}/${encodeURIComponent(file.name)}`;
+            const fileRes = await fetch(rawUrl, { cache: "no-store" });
+            if (!fileRes.ok) return null;
+            const code = await fileRes.text();
+            if (!code.trim()) return null;
+
+            return {
+              id: `repo_${folderConfig.folder}_${file.name}`,
+              title: file.name,
+              category: folderConfig.category,
+              tag: `${folderConfig.folder}/`, code, updatedAt: new Date().toISOString(), source: "repo", }; }) );  return loaded.filter(Boolean); } catch { return []; } }  async function loadRootLegacyPineFiles() { try { const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/?ref=${encodeURIComponent(GITHUB_BRANCH)}`;
         const res = await fetch(apiUrl, { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok) return [];
 
         const entries = await res.json();
-        if (!Array.isArray(entries)) return;
+        if (!Array.isArray(entries)) return [];
 
-        const pineFiles = entries.filter((file) => {
+        const rootPine = entries.filter((file) => {
           if (!file || file.type !== "file" || typeof file.name !== "string") return false;
           const lower = file.name.toLowerCase();
           return lower.endsWith(".pine") || lower.includes("level-tester");
         });
 
         const loaded = await Promise.all(
-          pineFiles.map(async (file) => {
+          rootPine.map(async (file) => {
             const rawUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${encodeURIComponent(file.name)}`;
             const fileRes = await fetch(rawUrl, { cache: "no-store" });
             if (!fileRes.ok) return null;
@@ -435,7 +451,7 @@
             if (!code.trim()) return null;
 
             return {
-              id: `repo_${file.name}`, title: file.name, category: "Pine Script", tag: "GitHub Repo", code, updatedAt: new Date().toISOString(), source: "repo", }; }) );  repoSnippets = loaded.filter(Boolean); renderSnippets(); } catch (err) { console.warn("Repo-Snippets konnten nicht geladen werden:", err); } }  function saveSnippetsToStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(localSnippets)); return true; } catch (err) { console.error("Fehler beim Speichern in localStorage:", err); showBanner("Speichern fehlgeschlagen (möglicherweise ist der Browser-Speicher voll).", "error"); return false; } }  function updateCharCounter() { const len = dom.codeInput.value.length; dom.charCounter.textContent = `${len.toLocaleString("de-DE")} ${len === 1 ? "Zeichen" : "Zeichen"}`; }  function resetForm(clearCode = true) { dom.editingId.value = ""; dom.formHeading.textContent = "Neues Snippet einfügen"; dom.saveBtnLabel.textContent = "Speichern"; dom.cancelEditBtn.classList.add("hidden"); dom.titleInput.value = ""; dom.tagInput.value = ""; if (clearCode) { dom.codeInput.value = ""; } updateCharCounter(); }  function startEditingSnippet(id) { const all = getAllSnippets(); const target = all.find((s) => s.id === id); if (!target) return;  if (target.source === "repo") { dom.titleInput.value = target.title; dom.languageSelect.value = "Pine Script"; dom.tagInput.value = "Kopie aus Repo"; dom.codeInput.value = target.code; dom.editingId.value = ""; dom.formHeading.textContent = "Als eigenes Snippet kopieren"; dom.saveBtnLabel.textContent = "Als eigenes Snippet speichern"; dom.cancelEditBtn.classList.remove("hidden"); updateCharCounter(); dom.titleInput.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); showBanner(`„${target.title}“ aus dem GitHub-Repo ins Formular geladen (speichert lokal als Kopie).`, "info");
+              id: `repo_root_${file.name}`, title: file.name, category: "Pine Script", tag: "GitHub Repo", code, updatedAt: new Date().toISOString(), source: "repo", }; }) );  return loaded.filter(Boolean); } catch { return []; } }  async function loadRepoSnippets() { const folderResults = await Promise.all(REPO_FOLDERS.map((cfg) => loadFolderFiles(cfg))); const rootResults = await loadRootLegacyPineFiles(); repoSnippets = [...folderResults.flat(), ...rootResults]; renderSnippets(); }  function saveSnippetsToStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(localSnippets)); return true; } catch (err) { console.error("Fehler beim Speichern in localStorage:", err); showBanner("Speichern fehlgeschlagen (möglicherweise ist der Browser-Speicher voll).", "error"); return false; } }  function updateCharCounter() { const len = dom.codeInput.value.length; dom.charCounter.textContent = `${len.toLocaleString("de-DE")} ${len === 1 ? "Zeichen" : "Zeichen"}`; }  function resetForm(clearCode = true) { dom.editingId.value = ""; dom.formHeading.textContent = "Neues Snippet einfügen"; dom.saveBtnLabel.textContent = "Speichern"; dom.cancelEditBtn.classList.add("hidden"); dom.titleInput.value = ""; dom.tagInput.value = ""; if (clearCode) { dom.codeInput.value = ""; } updateCharCounter(); }  function startEditingSnippet(id) { const all = getAllSnippets(); const target = all.find((s) => s.id === id); if (!target) return;  if (target.source === "repo") { dom.titleInput.value = target.title; dom.languageSelect.value = normalizeCategory(target.category); dom.tagInput.value = "Kopie aus Repo"; dom.codeInput.value = target.code; dom.editingId.value = ""; dom.formHeading.textContent = "Als eigenes Snippet kopieren"; dom.saveBtnLabel.textContent = "Als eigenes Snippet speichern"; dom.cancelEditBtn.classList.remove("hidden"); updateCharCounter(); dom.titleInput.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); showBanner(`„${target.title}“ aus dem GitHub-Repo ins Formular geladen (speichert lokal als Kopie).`, "info");
         return;
       }
 
@@ -959,7 +975,7 @@
     loadSnippets();
     updateCharCounter();
     renderSnippets();
-    loadRepoPineSnippets();
+    loadRepoSnippets();
   </script>
 </body>
 </html>
