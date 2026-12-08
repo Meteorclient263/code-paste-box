@@ -269,14 +269,18 @@
   </main>
 
   <footer class="border-t border-slate-800/70 py-4 px-4 sm:px-6 text-center text-xs text-slate-500">
-    Alle Einträge bleiben lokal in deinem Browser (<code class="text-slate-400">localStorage</code>) gespeichert. Nutze regelmäßig JSON- oder Markdown-Export für Backups.
+    Eigene Snippets bleiben lokal im Browser (<code class="text-slate-400">localStorage</code>); <code class="text-slate-400">.pine</code>-Dateien aus dem GitHub-Repo werden für alle Besucher unter <strong>Pine Script</strong> angezeigt.
   </footer>
 
   <script>
     const STORAGE_KEY = "code_paste_box_snippets_v1";
     const CATEGORIES = ["Pine Script", "Python", "HTML/JS", "Links/Notizen", "Text"];
+    const GITHUB_OWNER = "Meteorclient263";
+    const GITHUB_REPO = "code-paste-box";
+    const GITHUB_BRANCH = "main";
 
-    let snippets = [];
+    let localSnippets = [];
+    let repoSnippets = [];
     let activeCategory = "ALL";
     let searchQuery = "";
     let bannerTimeoutId = null;
@@ -309,6 +313,10 @@
       statusBannerText: document.getElementById("statusBannerText"),
       closeBannerBtn: document.getElementById("closeBannerBtn"),
     };
+
+    function getAllSnippets() {
+      return [...repoSnippets, ...localSnippets];
+    }
 
     function showBanner(message, tone = "info", durationMs = 4200) {
       if (bannerTimeoutId) {
@@ -405,14 +413,52 @@
         .replace(/[^a-z0-9äöüß_-]+/gi, "-")
         .replace(/^-+|-+$/g, "")
         .slice(0, 50) || "snippet";
-      return base.endsWith(ext) ? base : `${base}${ext}`; }  function getCategoryBadgeClasses(category) { switch (normalizeCategory(category)) { case "Pine Script": return "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30"; case "Python": return "bg-sky-500/15 text-sky-300 border-sky-500/30"; case "HTML/JS": return "bg-amber-500/15 text-amber-300 border-amber-500/30"; case "Links/Notizen": return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"; default: return "bg-slate-700/40 text-slate-300 border-slate-600/50"; } }  function formatTimestamp(isoString) { try { const date = new Date(isoString); if (Number.isNaN(date.getTime())) return "Unbekannt"; return date.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", }); } catch { return "Unbekannt"; } }  function createSnippetId() { return `snip_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; }  function buildAutoTitle(code, category, indexFallback = 1) { const firstNonEmptyLine = code .split(/\r?\n/) .map((line) => line.replace(/^\/\/@version=\d+\vert{}^#\vert{}^\/\/\vert{}^<!--\s*\vert{}\s*-->$/g, "").trim()) .find((line) => line.length > 0); if (firstNonEmptyLine) { return firstNonEmptyLine.slice(0, 60); } return `${normalizeCategory(category)} Snippet #${indexFallback}`; }  function loadSnippets() { try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) { snippets = []; return; } const parsed = JSON.parse(raw); if (!Array.isArray(parsed)) { snippets = []; showBanner("Gespeicherte Daten hatten ein unerwartetes Format; Liste wurde geleert.", "warn"); return; } snippets = parsed .filter((item) => item && typeof item.code === "string") .map((item, idx) => ({ id: typeof item.id === "string" && item.id ? item.id : createSnippetId(), title: typeof item.title === "string" && item.title.trim() ? item.title.trim() : buildAutoTitle(item.code, item.category, idx + 1), category: normalizeCategory(item.category), tag: typeof item.tag === "string" ? item.tag.trim() : "", code: item.code, updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date().toISOString(), })); } catch (err) { console.error("Fehler beim Laden aus localStorage:", err); snippets = []; showBanner("Lokaler Speicher konnte nicht gelesen werden.", "error"); } }  function saveSnippetsToStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snippets)); return true; } catch (err) { console.error("Fehler beim Speichern in localStorage:", err); showBanner("Speichern fehlgeschlagen (möglicherweise ist der Browser-Speicher voll).", "error"); return false; } }  function updateCharCounter() { const len = dom.codeInput.value.length; dom.charCounter.textContent = `${len.toLocaleString("de-DE")} ${len === 1 ? "Zeichen" : "Zeichen"}`; }  function resetForm(clearCode = true) { dom.editingId.value = ""; dom.formHeading.textContent = "Neues Snippet einfügen"; dom.saveBtnLabel.textContent = "Speichern"; dom.cancelEditBtn.classList.add("hidden"); dom.titleInput.value = ""; dom.tagInput.value = ""; if (clearCode) { dom.codeInput.value = ""; } updateCharCounter(); }  function startEditingSnippet(id) { const target = snippets.find((s) => s.id === id); if (!target) return;  dom.editingId.value = target.id; dom.titleInput.value = target.title; dom.languageSelect.value = normalizeCategory(target.category); dom.tagInput.value = target.tag \vert{}\vert{} ""; dom.codeInput.value = target.code; dom.formHeading.textContent = "Snippet bearbeiten"; dom.saveBtnLabel.textContent = "Änderungen speichern"; dom.cancelEditBtn.classList.remove("hidden"); updateCharCounter();  dom.titleInput.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); showBanner(`„${target.title}“ zum Bearbeiten geladen.`, "info");
+      return base.endsWith(ext) ? base : `${base}${ext}`; }  function getCategoryBadgeClasses(category) { switch (normalizeCategory(category)) { case "Pine Script": return "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30"; case "Python": return "bg-sky-500/15 text-sky-300 border-sky-500/30"; case "HTML/JS": return "bg-amber-500/15 text-amber-300 border-amber-500/30"; case "Links/Notizen": return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"; default: return "bg-slate-700/40 text-slate-300 border-slate-600/50"; } }  function formatTimestamp(isoString) { try { const date = new Date(isoString); if (Number.isNaN(date.getTime())) return "Unbekannt"; return date.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", }); } catch { return "Unbekannt"; } }  function createSnippetId() { return `snip_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; }  function buildAutoTitle(code, category, indexFallback = 1) { const firstNonEmptyLine = code .split(/\r?\n/) .map((line) => line.replace(/^\/\/@version=\d+\vert{}^#\vert{}^\/\/\vert{}^<!--\s*\vert{}\s*-->$/g, "").trim()) .find((line) => line.length > 0); if (firstNonEmptyLine) { return firstNonEmptyLine.slice(0, 60); } return `${normalizeCategory(category)} Snippet #${indexFallback}`; }  function loadSnippets() { try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) { localSnippets = []; return; } const parsed = JSON.parse(raw); if (!Array.isArray(parsed)) { localSnippets = []; showBanner("Gespeicherte Daten hatten ein unerwartetes Format; lokale Liste wurde geleert.", "warn"); return; } localSnippets = parsed .filter((item) => item && typeof item.code === "string") .map((item, idx) => ({ id: typeof item.id === "string" && item.id ? item.id : createSnippetId(), title: typeof item.title === "string" && item.title.trim() ? item.title.trim() : buildAutoTitle(item.code, item.category, idx + 1), category: normalizeCategory(item.category), tag: typeof item.tag === "string" ? item.tag.trim() : "", code: item.code, updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date().toISOString(), source: "local", })); } catch (err) { console.error("Fehler beim Laden aus localStorage:", err); localSnippets = []; showBanner("Lokaler Speicher konnte nicht gelesen werden.", "error"); } }  async function loadRepoPineSnippets() { try { const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/?ref=${encodeURIComponent(GITHUB_BRANCH)}`;
+        const res = await fetch(apiUrl, { cache: "no-store" });
+        if (!res.ok) return;
+
+        const entries = await res.json();
+        if (!Array.isArray(entries)) return;
+
+        const pineFiles = entries.filter((file) => {
+          if (!file || file.type !== "file" || typeof file.name !== "string") return false;
+          const lower = file.name.toLowerCase();
+          return lower.endsWith(".pine") || lower.includes("level-tester");
+        });
+
+        const loaded = await Promise.all(
+          pineFiles.map(async (file) => {
+            const rawUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${encodeURIComponent(file.name)}`;
+            const fileRes = await fetch(rawUrl, { cache: "no-store" });
+            if (!fileRes.ok) return null;
+            const code = await fileRes.text();
+            if (!code.trim()) return null;
+
+            return {
+              id: `repo_${file.name}`, title: file.name, category: "Pine Script", tag: "GitHub Repo", code, updatedAt: new Date().toISOString(), source: "repo", }; }) );  repoSnippets = loaded.filter(Boolean); renderSnippets(); } catch (err) { console.warn("Repo-Snippets konnten nicht geladen werden:", err); } }  function saveSnippetsToStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(localSnippets)); return true; } catch (err) { console.error("Fehler beim Speichern in localStorage:", err); showBanner("Speichern fehlgeschlagen (möglicherweise ist der Browser-Speicher voll).", "error"); return false; } }  function updateCharCounter() { const len = dom.codeInput.value.length; dom.charCounter.textContent = `${len.toLocaleString("de-DE")} ${len === 1 ? "Zeichen" : "Zeichen"}`; }  function resetForm(clearCode = true) { dom.editingId.value = ""; dom.formHeading.textContent = "Neues Snippet einfügen"; dom.saveBtnLabel.textContent = "Speichern"; dom.cancelEditBtn.classList.add("hidden"); dom.titleInput.value = ""; dom.tagInput.value = ""; if (clearCode) { dom.codeInput.value = ""; } updateCharCounter(); }  function startEditingSnippet(id) { const all = getAllSnippets(); const target = all.find((s) => s.id === id); if (!target) return;  if (target.source === "repo") { dom.titleInput.value = target.title; dom.languageSelect.value = "Pine Script"; dom.tagInput.value = "Kopie aus Repo"; dom.codeInput.value = target.code; dom.editingId.value = ""; dom.formHeading.textContent = "Als eigenes Snippet kopieren"; dom.saveBtnLabel.textContent = "Als eigenes Snippet speichern"; dom.cancelEditBtn.classList.remove("hidden"); updateCharCounter(); dom.titleInput.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); showBanner(`„${target.title}“ aus dem GitHub-Repo ins Formular geladen (speichert lokal als Kopie).`, "info");
+        return;
+      }
+
+      dom.editingId.value = target.id;
+      dom.titleInput.value = target.title;
+      dom.languageSelect.value = normalizeCategory(target.category);
+      dom.tagInput.value = target.tag || "";
+      dom.codeInput.value = target.code;
+      dom.formHeading.textContent = "Snippet bearbeiten";
+      dom.saveBtnLabel.textContent = "Änderungen speichern";
+      dom.cancelEditBtn.classList.remove("hidden");
+      updateCharCounter();
+
+      dom.titleInput.focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showBanner(`„${target.title}“ zum Bearbeiten geladen.`, "info");
     }
 
     function deleteSnippet(id) {
-      const target = snippets.find((s) => s.id === id);
+      const target = localSnippets.find((s) => s.id === id);
       if (!target) return;
 
-      snippets = snippets.filter((s) => s.id !== id);
+      localSnippets = localSnippets.filter((s) => s.id !== id);
       if (dom.editingId.value === id) {
         resetForm(true);
       }
@@ -471,13 +517,14 @@
         link.click();
         document.body.removeChild(link);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showBanner(`Download gestartet: ${filename}`, "success"); } catch (err) { console.error("Download-Fehler:", err); showBanner("Datei-Download konnte nicht gestartet werden.", "error"); } }  function exportAsJson() { const payload = { exportedAt: new Date().toISOString(), app: "Code Paste Box", snippets, }; const stamp = new Date().toISOString().slice(0, 10); triggerFileDownload( `code-paste-box-backup-${stamp}.json`,
+        showBanner(`Download gestartet: ${filename}`, "success"); } catch (err) { console.error("Download-Fehler:", err); showBanner("Datei-Download konnte nicht gestartet werden.", "error"); } }  function exportAsJson() { const all = getAllSnippets(); const payload = { exportedAt: new Date().toISOString(), app: "Code Paste Box", snippets: all, }; const stamp = new Date().toISOString().slice(0, 10); triggerFileDownload( `code-paste-box-backup-${stamp}.json`,
         JSON.stringify(payload, null, 2),
         "application/json;charset=utf-8"
       );
     }
 
     function exportAsMarkdown() {
+      const all = getAllSnippets();
       const stamp = new Date().toISOString().slice(0, 10);
       const lines = [
         "# Code Paste Box — Export",
@@ -486,7 +533,7 @@
         "",
       ];
 
-      snippets.forEach((s, index) => {
+      all.forEach((s, index) => {
         const fence = getFenceLangForCategory(s.category);
         lines.push(`## ${index + 1}.${s.title}`);
         lines.push(`- **Sprache:** ${normalizeCategory(s.category)}`); if (s.tag) { lines.push(`- **Tag:** #${s.tag}`);
@@ -523,6 +570,7 @@
           tag: tagMatch ? tagMatch[1].trim() : "",
           code,
           updatedAt: new Date().toISOString(),
+          source: "local",
         });
       }
       return imported;
@@ -541,7 +589,7 @@
             const parsed = JSON.parse(text);
             const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed.snippets) ? parsed.snippets : [];
             incoming = list
-              .filter((item) => item && typeof item.code === "string")
+              .filter((item) => item && typeof item.code === "string" && item.source !== "repo")
               .map((item, idx) => ({
                 id: createSnippetId(),
                 title: typeof item.title === "string" && item.title.trim() ? item.title.trim() : buildAutoTitle(item.code, item.category, idx + 1),
@@ -549,6 +597,7 @@
                 tag: typeof item.tag === "string" ? item.tag.trim() : "",
                 code: item.code,
                 updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : new Date().toISOString(),
+                source: "local",
               }));
           } else if (lowerName.endsWith(".md") || lowerName.endsWith(".markdown")) {
             incoming = parseMarkdownImport(text);
@@ -561,6 +610,7 @@
               tag: "",
               code: text,
               updatedAt: new Date().toISOString(),
+              source: "local",
             }];
           }
 
@@ -569,7 +619,7 @@
             return;
           }
 
-          snippets = [...incoming, ...snippets];
+          localSnippets = [...incoming, ...localSnippets];
           if (saveSnippetsToStorage()) {
             renderSnippets();
             showBanner(`${incoming.length} ${incoming.length === 1 ? "Snippet" : "Snippets"} importiert.`, "success");
@@ -589,8 +639,9 @@
     }
 
     function getFilteredSnippets() {
+      const all = getAllSnippets();
       const q = searchQuery.trim().toLowerCase();
-      return snippets.filter((item) => {
+      return all.filter((item) => {
         const matchesCategory = activeCategory === "ALL" || normalizeCategory(item.category) === activeCategory;
         if (!matchesCategory) return false;
 
@@ -603,8 +654,9 @@
     }
 
     function updateFilterUI() {
+      const all = getAllSnippets();
       const counts = {
-        ALL: snippets.length,
+        ALL: all.length,
         "Pine Script": 0,
         Python: 0,
         "HTML/JS": 0,
@@ -612,12 +664,12 @@
         Text: 0,
       };
 
-      for (const s of snippets) {
+      for (const s of all) {
         const cat = normalizeCategory(s.category);
         counts[cat] = (counts[cat] || 0) + 1;
       }
 
-      dom.snippetCountBadge.textContent = `${snippets.length} ${snippets.length === 1 ? "Snippet" : "Snippets"}`;
+      dom.snippetCountBadge.textContent = `${all.length} ${all.length === 1 ? "Snippet" : "Snippets"}`;
 
       dom.filterChips.forEach((chip) => {
         const filterKey = chip.dataset.filter;
@@ -634,6 +686,7 @@
 
     function renderSnippets() {
       updateFilterUI();
+      const all = getAllSnippets();
       const filtered = getFilteredSnippets();
       dom.snippetsContainer.innerHTML = "";
 
@@ -645,14 +698,14 @@
         const titleEl = document.createElement("p");
         titleEl.className = "text-sm sm:text-base font-semibold text-slate-200";
         titleEl.textContent =
-          snippets.length === 0
+          all.length === 0
             ? "Noch keine Snippets gespeichert"
             : "Keine passenden Snippets gefunden";
 
         const hintEl = document.createElement("p");
         hintEl.className = "text-xs sm:text-sm text-slate-400 max-w-md mx-auto";
         hintEl.textContent =
-          snippets.length === 0
+          all.length === 0
             ? "Füge links deinen ersten Code, ein Pine Script, HTML/JS oder Links/Notizen ein und klicke auf „Speichern“."
             : "Passe deinen Suchbegriff an oder wähle eine andere Kategorie bzw. „Alle“.";
 
@@ -663,6 +716,7 @@
       }
 
       filtered.forEach((snippet) => {
+        const isRepoSnippet = snippet.source === "repo";
         const card = document.createElement("article");
         card.className =
           "bg-surface-900 border border-slate-800/90 hover:border-slate-700/90 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-lg shadow-black/20 transition";
@@ -685,16 +739,19 @@
 
         if (snippet.tag) {
           const tagBadge = document.createElement("span");
-          tagBadge.className =
-            "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700/70";
-          tagBadge.textContent = `#${snippet.tag}`;
+          tagBadge.className = isRepoSnippet
+            ? "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
+            : "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700/70";
+          tagBadge.textContent = isRepoSnippet ? snippet.tag : `#${snippet.tag}`;
           badgesRow.appendChild(tagBadge);
         }
 
-        const timeSpan = document.createElement("span");
-        timeSpan.className = "text-[11px] text-slate-500";
-        timeSpan.textContent = formatTimestamp(snippet.updatedAt);
-        badgesRow.appendChild(timeSpan);
+        if (!isRepoSnippet) {
+          const timeSpan = document.createElement("span");
+          timeSpan.className = "text-[11px] text-slate-500";
+          timeSpan.textContent = formatTimestamp(snippet.updatedAt);
+          badgesRow.appendChild(timeSpan);
+        }
 
         const titleHeading = document.createElement("h3");
         titleHeading.className = "text-base font-semibold text-white break-words";
@@ -735,38 +792,40 @@
         editBtn.type = "button";
         editBtn.className =
           "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface-850 hover:bg-surface-800 text-slate-300 hover:text-white border border-slate-700/80 transition cursor-pointer";
-        editBtn.textContent = "Bearbeiten";
+        editBtn.textContent = isRepoSnippet ? "Klonen" : "Bearbeiten";
         editBtn.addEventListener("click", () => {
           startEditingSnippet(snippet.id);
-        });
-
-        const deleteBtn = document.createElement("button");
-        deleteBtn.type = "button";
-        const baseDeleteClass =
-          "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition cursor-pointer";
-        const confirmDeleteClass =
-          "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 transition cursor-pointer";
-        deleteBtn.className = pendingDeleteId === snippet.id ? confirmDeleteClass : baseDeleteClass;
-        deleteBtn.textContent = pendingDeleteId === snippet.id ? "Wirklich löschen?" : "Löschen";
-        deleteBtn.addEventListener("click", () => {
-          if (pendingDeleteId === snippet.id) {
-            deleteSnippet(snippet.id);
-          } else {
-            pendingDeleteId = snippet.id;
-            if (deleteConfirmTimerId) clearTimeout(deleteConfirmTimerId);
-            deleteConfirmTimerId = setTimeout(() => {
-              pendingDeleteId = null;
-              renderSnippets();
-            }, 3500);
-            renderSnippets();
-            showBanner(`Klicke erneut auf „Wirklich löschen?“, um „${snippet.title}“ zu entfernen.`, "warn", 3500);
-          }
         });
 
         actionsRow.appendChild(copyBtn);
         actionsRow.appendChild(downloadBtn);
         actionsRow.appendChild(editBtn);
-        actionsRow.appendChild(deleteBtn);
+
+        if (!isRepoSnippet) {
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          const baseDeleteClass =
+            "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition cursor-pointer";
+          const confirmDeleteClass =
+            "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 transition cursor-pointer";
+          deleteBtn.className = pendingDeleteId === snippet.id ? confirmDeleteClass : baseDeleteClass;
+          deleteBtn.textContent = pendingDeleteId === snippet.id ? "Wirklich löschen?" : "Löschen";
+          deleteBtn.addEventListener("click", () => {
+            if (pendingDeleteId === snippet.id) {
+              deleteSnippet(snippet.id);
+            } else {
+              pendingDeleteId = snippet.id;
+              if (deleteConfirmTimerId) clearTimeout(deleteConfirmTimerId);
+              deleteConfirmTimerId = setTimeout(() => {
+                pendingDeleteId = null;
+                renderSnippets();
+              }, 3500);
+              renderSnippets();
+              showBanner(`Klicke erneut auf „Wirklich löschen?“, um „${snippet.title}“ zu entfernen.`, "warn", 3500);
+            }
+          });
+          actionsRow.appendChild(deleteBtn);
+        }
 
         topRow.appendChild(metaLeft);
         topRow.appendChild(actionsRow);
@@ -801,15 +860,16 @@
       const nowIso = new Date().toISOString();
 
       if (editingIdValue) {
-        const idx = snippets.findIndex((s) => s.id === editingIdValue);
+        const idx = localSnippets.findIndex((s) => s.id === editingIdValue);
         if (idx !== -1) {
-          snippets[idx] = {
-            ...snippets[idx],
+          localSnippets[idx] = {
+            ...localSnippets[idx],
             title: rawTitle || buildAutoTitle(code, category, idx + 1),
             category,
             tag,
             code,
             updatedAt: nowIso,
+            source: "local",
           };
           if (saveSnippetsToStorage()) {
             resetForm(true);
@@ -822,14 +882,15 @@
 
       const newSnippet = {
         id: createSnippetId(),
-        title: rawTitle || buildAutoTitle(code, category, snippets.length + 1),
+        title: rawTitle || buildAutoTitle(code, category, localSnippets.length + 1),
         category,
         tag,
         code,
         updatedAt: nowIso,
+        source: "local",
       };
 
-      snippets.unshift(newSnippet);
+      localSnippets.unshift(newSnippet);
       if (saveSnippetsToStorage()) {
         resetForm(true);
         renderSnippets();
@@ -841,9 +902,7 @@
       updateCharCounter();
       if (!dom.editingId.value && dom.codeInput.value.trim()) {
         const detected = detectCategoryFromCode(dom.codeInput.value);
-        if (detected && dom.languageSelect.value === "Pine Script" && detected !== "Pine Script") {
-          dom.languageSelect.value = detected;
-        } else if (detected === "Pine Script") {
+        if (detected === "Pine Script") {
           dom.languageSelect.value = "Pine Script";
         }
       }
@@ -900,6 +959,7 @@
     loadSnippets();
     updateCharCounter();
     renderSnippets();
+    loadRepoPineSnippets();
   </script>
 </body>
 </html>
